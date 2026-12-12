@@ -2,7 +2,7 @@ from imageDecoder import ImageDecoder
 from connect import RCON
 import time
 
-grid: list[list[int]] = ImageDecoder.decodeImage("test.image2.png")
+grid: list[list[int]] = ImageDecoder.decodeImage("testS.image1.png", invert=True)
 print(grid)
 
 rcon: RCON = RCON("password123")

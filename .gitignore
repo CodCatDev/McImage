@@ -188,3 +188,4 @@ pyrightconfig.json
 ### McImage ###
 # test images
 test.*
+*-bw.png
