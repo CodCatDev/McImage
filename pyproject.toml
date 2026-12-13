@@ -30,7 +30,7 @@ Repository = "https://github.com/CodCatDev/McImage"
 Issues = "https://github.com/CodCatDev/McImage/issues"
 
 [project.scripts]
-mcimage = "main:main"
+mcimage = "mcimage.main:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -42,4 +42,4 @@ where = ["src"]
 [tool.basedpyright]
 typeCheckingMode = "basic" 
 reportMissingImports = "warning" 
-extraPaths = ["src"]
+extraPaths = ["mcimage/src"]

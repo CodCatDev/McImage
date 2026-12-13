@@ -18,6 +18,7 @@ McImage is a lightweight Python CLI tool that converts images into [Minecraft](h
 - Direct [RCON](https://minecraft.wiki/w/RCON) Placement: Connects straight to your Minecraft server and constructs the artwork block-by-block, no schematic mods or external plugins required.
 - Image Processing: Automatically handles resizing and maps image pixels to matching Minecraft blocks using Pillow.
 - Cross-Platform CLI: Runs directly from the terminal on Linux, Windows, and macOS as a standalone command or Python package.
+- Support only 1:1 images (in future maybe support all formats of images)
 
 ## Quick Start
 
