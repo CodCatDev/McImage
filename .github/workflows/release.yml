@@ -1,0 +1,102 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-python-pkg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build sdist and wheel
+        run: |
+          pip install build
+          python -m build
+      - name: Upload Python artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  build-native:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact_name: mcimage-windows-x64.exe
+            dist_path: dist/mcimage.exe
+          - os: ubuntu-latest
+            artifact_name: mcimage-ubuntu-x64
+            dist_path: dist/mcimage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and build
+        run: |
+          pip install . pyinstaller
+          pyinstaller --onefile --name mcimage --paths src src/main.py
+      - name: Rename binary
+        shell: bash
+        run: mv ${{ matrix.dist_path }} ${{ matrix.artifact_name }}
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
+
+  build-linux-containers:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: archlinux
+            image: archlinux:latest
+            artifact_name: mcimage-archlinux-x64
+            install_cmd: pacman -Syu --noconfirm python python-pip binutils
+          - name: fedora
+            image: fedora:latest
+            artifact_name: mcimage-fedora-x64
+            install_cmd: dnf install -y python3 python3-pip binutils
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system packages and build
+        run: |
+          ${{ matrix.install_cmd }}
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install . pyinstaller
+          .venv/bin/pyinstaller --onefile --name mcimage --paths src src/main.py
+          mv dist/mcimage ${{ matrix.artifact_name }}
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
+
+  release:
+    needs: [build-python-pkg, build-native, build-linux-containers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*
