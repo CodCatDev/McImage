@@ -1,3 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcimage"
+version = "0.2.1"
+description = "RCON Minecraft script in Python, building images in world with blocks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "CodCatDev" }
+]
+keywords = ["minecraft", "rcon", "cli", "image"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "Pillow>=13.0.0",
+    "mcrcon>=0.7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/CodCatDev/McImage"
+Repository = "https://github.com/CodCatDev/McImage"
+Issues = "https://github.com/CodCatDev/McImage/issues"
+
+[project.scripts]
+mcimage = "main:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.basedpyright]
 typeCheckingMode = "basic" 
 reportMissingImports = "warning" 
+extraPaths = ["src"]
