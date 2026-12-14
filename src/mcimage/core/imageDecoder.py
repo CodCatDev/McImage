@@ -3,13 +3,24 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from os import path, fspath
+from os import path
 from PIL import Image
-from enum import Enum
+from collections.abc import Callable
+from .imageHard import lampsHard
 
-class ConvertTypes(Enum):
-#   Name     = (IsHasOptions, PILLOW Mode)
-    Lamps    = (False, "1")
+@dataclass(frozen=True)
+class _ConvertType:
+    pillowMode: str
+    options: dict
+    hard: Callable[[Image.Image], Image.Image] | None = None
+
+@dataclass
+class ConvertingTypes:
+    Lamps: _ConvertType = _ConvertType(
+        pillowMode="1",
+        options={"dither": Image.Dither.NONE, },
+        hard=lampsHard
+    )
 
 @dataclass
 class DecodedImage:
@@ -17,7 +28,7 @@ class DecodedImage:
     convertedImage: Image.Image
     size: int
     isResized: bool
-    convertType: ConvertTypes
+    convertType: _ConvertType
 
 class ImageDecoder:
     def __init__(self, filePath: str, resize: bool = False, size: int = 32) -> None:
@@ -30,14 +41,14 @@ class ImageDecoder:
             raise FileNotFoundError(f"File not found: {self.absImagePath}")
 
         self.img: Image.Image = Image.open(self.absImagePath)
-        self.convImg: Image.Image = Image.open(self.absImagePath)
+        self.convImg: Image.Image = self.img.copy()
         if self.resize:
             self.convImg = self.convImg.resize(size=(self.size, self.size), resample=Image.Resampling.LANCZOS)
 
-    def convertTo(self, convertType: ConvertTypes) -> DecodedImage:
-        self.convertType: ConvertTypes = convertType
-        if not convertType.value[0]:
-            self.convImg.convert(mode=convertType.value[1])
+    def convertTo(self, convertType: _ConvertType) -> DecodedImage:
+        self.convertType: _ConvertType = convertType
+        if type(convertType.hard) != None: self.convImg = convertType.hard(self.convImg)   # pyright: ignore[reportOptionalCall]
+        self.convImg = self.convImg.convert(mode=convertType.pillowMode, **convertType.options)
         return DecodedImage(
             self.img,
             self.convImg,
@@ -45,3 +56,12 @@ class ImageDecoder:
             self.resize,
             self.convertType
         )
+    
+    def saveConvertedImage(self, path: str) -> bool:
+        savePath: Path = Path(path)
+        savePath.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.convImg.save(savePath.with_stem(f"{savePath.stem}-bw"))
+            return True
+        except:
+            return False

@@ -1,11 +1,13 @@
 # McImage (c) CodCatDev 2026
 # https://github.com/CodCatDev/McImage
 
-from .core.imageDecoder import ImageDecoder
+from .core.imageDecoder import ImageDecoder, ConvertingTypes
 
 def main() -> int:
-    img: ImageDecoder = ImageDecoder("tests/testL.image1.png")
+    img: ImageDecoder = ImageDecoder("tests/test.swetliy.png", resize=True, size=32)
     print(img.absImagePath)
+    img.convertTo(ConvertingTypes.Lamps)
+    img.saveConvertedImage("tests/testC.swetliy.png")
     return 0
 
 if __name__ == "__main__":
