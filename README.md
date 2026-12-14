@@ -36,7 +36,7 @@ mcimage -v
 
 Run the interactive CLI from your terminal:
 ```bash
-mcimage
+mcimage -h
 ```
 
 Follow the prompts to specify:

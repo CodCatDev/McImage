@@ -1,7 +1,7 @@
 # McImage (c) CodCatDev 2026
 # https://github.com/CodCatDev/McImage
 
-from .core.imageDecoder import ImageDecoder, ConvertingTypes
+from .core.image.decoder import ImageDecoder, ConvertingTypes
 
 def main() -> int:
     img: ImageDecoder = ImageDecoder("tests/test.swetliy.png", resize=True, size=32)
