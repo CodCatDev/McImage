@@ -17,6 +17,7 @@ class RCON:
         if not self.connected:
             try:
                 self.mcr.connect()
+                self.connected = True
                 return True
             except Exception as e:
                 print(f"Error: Fail connecting to {self.ip}:{self.port} - {e}")
