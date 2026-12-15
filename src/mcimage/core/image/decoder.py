@@ -3,13 +3,15 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from os import path
+from os import path, remove
 from PIL import Image
 from collections.abc import Callable
-from .convertHard import lampsHard
+from .hardTypes import lampsHard
+
 
 @dataclass(frozen=True)
 class _ConvertType:
+    id: str
     pillowMode: str
     options: dict
     hard: Callable[[Image.Image], Image.Image] | None = None
@@ -17,6 +19,7 @@ class _ConvertType:
 @dataclass
 class ConvertingTypes:
     Lamps: _ConvertType = _ConvertType(
+        id="lampsMode",
         pillowMode="1",
         options={"dither": Image.Dither.NONE},
         hard=lampsHard
@@ -29,6 +32,7 @@ class DecodedImage:
     size: int
     isResized: bool
     convertType: _ConvertType
+    methodID: str
 
 class ImageDecoder:
     def __init__(self, filePath: str, resize: bool = False, size: int = 32) -> None:
@@ -36,6 +40,7 @@ class ImageDecoder:
         self.resize: bool = resize
         self.size: int = size
         self.error: str | None = None
+        self.savePath: Path = Path.cwd()
 
         self.absImagePath: str = path.join(Path.cwd(), self.imagePath)
         if not path.isfile(self.absImagePath):
@@ -51,6 +56,9 @@ class ImageDecoder:
         isError: bool = False
         if type(self.error) == "str": isError = True
         return (isError, self.error)
+    
+    def cleanCache(self) -> None:
+        if path.isfile(self.savePath): remove(self.savePath)
 
     def convertTo(self, convertType: _ConvertType) -> DecodedImage:
         self.convertType: _ConvertType = convertType
@@ -61,14 +69,15 @@ class ImageDecoder:
             self.convImg,
             self.size,
             self.resize,
-            self.convertType
+            self.convertType,
+            self.convertType.id
         )
     
     def saveConvertedImage(self, path: str) -> bool:
-        savePath: Path = Path(path)
-        savePath.parent.mkdir(parents=True, exist_ok=True)
+        self.savePath = Path(path)
+        self.savePath.parent.mkdir(parents=True, exist_ok=True)
         try:
-            self.convImg.save(savePath.with_stem(f"{savePath.stem}-bw"))
+            self.convImg.save(self.savePath.with_stem(f"{self.savePath.stem}-bw"))
             return True
         except:
             return False

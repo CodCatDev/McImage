@@ -3,6 +3,7 @@
 
 from PIL import Image
 
+
 def lampsHard(img: Image.Image) -> Image.Image:
     gray: Image.Image = img.convert("L")
     hist: list[int]  = gray.histogram()
