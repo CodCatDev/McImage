@@ -3,6 +3,7 @@
 
 from mcrcon import MCRcon
 
+
 class RCON:
     def __init__(self, ip: str, password: str, port: int = 25575, tlsmode: int = 0, timeout: int = 5) -> None:
         self.ip: str = ip
