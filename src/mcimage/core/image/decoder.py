@@ -75,9 +75,10 @@ class ImageDecoder:
     
     def saveConvertedImage(self, path: str) -> bool:
         self.savePath = Path(path)
+        self.savePath = self.savePath.with_stem(f"{self.savePath.stem}-bw")
         self.savePath.parent.mkdir(parents=True, exist_ok=True)
         try:
-            self.convImg.save(self.savePath.with_stem(f"{self.savePath.stem}-bw"))
+            self.convImg.save(self.savePath)
             return True
         except:
             return False
